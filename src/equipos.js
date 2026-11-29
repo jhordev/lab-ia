@@ -152,6 +152,7 @@ export function proyeccion(escena, M) {
     ['¿Qué es la IA?', 'Sistemas que aprenden de datos para', 'reconocer patrones y tomar decisiones'],
     ['Aprendizaje automático', 'Datos  →  Entrenamiento  →  Modelo', 'Modelo + dato nuevo  →  Predicción'],
     ['Práctica', 'Quita la funda, enciende tu PC', 'y entrena tu primera red neuronal'],
+    ['🔑 Pista B', 'Esta noche la clave es', 'B = 8'],
   ].map(([titulo, a, b]) => lienzo(1024, 840, (g) => {
     g.fillStyle = '#0e2a4d'; g.fillRect(0, 0, 1024, 840);
     g.fillStyle = '#f6f8fb'; g.fillRect(28, 150, 968, 540);

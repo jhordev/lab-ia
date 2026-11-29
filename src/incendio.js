@@ -1,4 +1,4 @@
-// Minijuego: la primera vez que intentas tomar agua se incendia el armario eléctrico.
+// Minijuego: la sobrecarga eléctrica incendia el armario (lo dispara escape.js).
 // Hay que apagarlo con el extintor en 10 segundos o explota y quedas mareado.
 import * as THREE from 'three';
 import { X, Z } from './sala.js';

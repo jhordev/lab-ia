@@ -52,5 +52,6 @@ document.addEventListener('fullscreenchange', () => {
   boton.querySelector('span').textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
 });
 addEventListener('keydown', (e) => {
+  if (e.target.matches?.('input, textarea')) return;
   if (e.code === 'KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey) alternarPantalla();
 });

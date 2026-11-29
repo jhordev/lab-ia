@@ -12,12 +12,13 @@ import { crearMateriales, gestor, lienzo } from './materiales.js';
 import { construirSala, carteles, X, Z, PUERTA_1, PUERTA_2 } from './sala.js';
 import { construirMuebles, crearAsientos } from './muebles.js';
 import * as equipos from './equipos.js';
-import { construirExterior, cielo, ZONAS } from './exterior.js';
+import { construirExterior, cieloNoche, ZONAS } from './exterior.js';
 import { iniciarSonido, sonido } from './sonido.js';
 import { iniciarPc } from './pc.js';
 import { crearIncendio } from './incendio.js';
 import { crearFantasma } from './fantasma.js';
 import { entrarPantalla } from './barra.js';
+import { crearEscape } from './escape.js';
 import { esTactil, ControlesTactiles, crearMandos } from './tactil.js';
 
 const $ = (id) => document.getElementById(id);
@@ -27,14 +28,14 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'hi
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = 1.15;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false; // sombras solo cuando algo se mueve
 document.body.prepend(renderer.domElement);
 
 const escena = new THREE.Scene();
-escena.background = cielo();
+escena.background = cieloNoche();
 const camara = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 150);
 escena.add(camara);
 
@@ -42,11 +43,11 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
 // ---------- luces ----------
-const ambiente = new THREE.HemisphereLight(0xdcebff, 0x8a7a62, 1.0);
+const ambiente = new THREE.HemisphereLight(0x7f99e0, 0x1c2230, 0.3);
 escena.add(ambiente);
 
-// sol de la mañana: entra por las ventanas del lado izquierdo
-const sol = new THREE.DirectionalLight(0xfff0d6, 2.6);
+// luz de la luna: entra por las ventanas del lado izquierdo
+const sol = new THREE.DirectionalLight(0x9db6ff, 0.75);
 sol.position.set(-14, 17, 6);
 sol.castShadow = true;
 sol.shadow.mapSize.set(4096, 4096);
@@ -116,31 +117,42 @@ function decir(texto, ms = 3500) {
 }
 
 const tareas = {
-  luz: 'Prende las luces',
-  ventilador: 'Enciende un ventilador',
-  funda: 'Quita la funda de un monitor',
-  pc: 'Enciende la PC y entrena la red',
-  proyector: 'Proyecta la clase (control Epson)',
-  pizarra: 'Escribe en la pizarra',
-  evacua: 'Sal por la puerta',
+  luz: 'Encuentra los interruptores y prende las luces',
+  pistas: 'Reúne las 4 pistas del código (A, B, C, D)',
+  caja: 'Abre la caja fuerte del mostrador',
+  fuego: 'Sobrecarga: ¡apaga el incendio con el extintor!',
+  gabinete: 'Abre el gabinete de red (llave + destornillador)',
+  cable: 'Saca un cable de una PC y conéctalo a la laptop',
+  claude: 'Pregúntale a Claude cómo salir',
+  botiquin: 'Abre el botiquín y toma la llave',
+  evacua: 'Abre la puerta principal y escapa',
 };
+const sufijos = {};
+const pasoLi = {};
+function pintarPasos() {
+  Object.keys(tareas).forEach((id, i) => {
+    pasoLi[id].textContent = hechas.has(id) || i <= hechas.size ? `${tareas[id]} ${sufijos[id] ?? ''}`.trim() : '🔒 ???';
+  });
+}
+function setPaso(id, texto) { sufijos[id] = texto; pintarPasos(); }
 const hechas = new Set();
 for (const [id, texto] of Object.entries(tareas)) {
   const li = document.createElement('li');
   li.id = `t-${id}`;
-  li.textContent = texto;
+  pasoLi[id] = li;
   $('mision').querySelector('ol').append(li);
 }
+pintarPasos();
 $('progreso').textContent = `0/${Object.keys(tareas).length}`;
 $('mision').querySelector('h2').onclick = () => $('mision').classList.toggle('plegado');
 if (esTactil) $('mision').classList.add('plegado');
 function lograr(id) {
-  if (hechas.has(id)) return;
+  if (!tareas[id] || hechas.has(id)) return;
   hechas.add(id);
   $(`t-${id}`).classList.add('hecho');
   sonido.logro();
   $('progreso').textContent = `${hechas.size}/${Object.keys(tareas).length}`;
-  if (hechas.size === Object.keys(tareas).length) decir('¡Sesión 01 completada! 🎓', 8000);
+  pintarPasos();
 }
 
 let modal = null; // 'visor' | 'pc'
@@ -162,7 +174,7 @@ function leer(titulo, imagen) {
   abrirModal('visor');
 }
 $('visor').onclick = cerrarModal;
-iniciarPc(() => lograr('pc'), cerrarModal);
+iniciarPc(() => {}, cerrarModal, () => escape.alPrecision());
 carteles(escena, interactivos, leer);
 const fuera = construirExterior(escena, M, interactivos, leer);
 const { reja } = fuera;
@@ -236,10 +248,13 @@ function mover(dt) {
     altura += Math.sin((jugador.andado / 0.7) * Math.PI * 2) * 0.022;
   }
   camara.position.y += (altura - camara.position.y) * Math.min(1, dt * 12);
-  if (camara.position.x < X - 0.5) jugador.entro = true;
+  if (camara.position.x < X - 1.0) {
+    jugador.entro = true;
+    escape.encerrar(); // la puerta se cierra con llave
+  }
   if (jugador.entro && camara.position.x > X + 0.6 && !hechas.has('evacua')) {
     lograr('evacua');
-    decir('Saliste al pasillo. ¡Evacuación correcta!', 2500);
+    escape.fin();
   }
 }
 
@@ -263,6 +278,7 @@ mano.add(brazo);
 mano.visible = false;
 
 let enMano = null; // { tipo, objeto, origen }
+let escape = null; // el juego de escape (se crea más abajo)
 function tomar(tipo, objeto, escala, giro) {
   soltar();
   enMano = { tipo, objeto, padre: objeto.parent, pos: objeto.position.clone(), rot: objeto.rotation.clone(), esc: objeto.scale.clone() };
@@ -276,6 +292,7 @@ function tomar(tipo, objeto, escala, giro) {
 function soltar() {
   if (!enMano) return;
   pulsaciones = 0;
+  const previo = enMano;
   const { objeto, padre, pos, rot, esc } = enMano;
   padre.add(objeto);
   objeto.position.copy(pos);
@@ -284,22 +301,28 @@ function soltar() {
   enMano = null;
   mano.visible = false;
   sonido.extintor(false);
+  escape?.alSoltar(previo);
   refrescarSombras();
 }
 
 // ---------- interacciones ----------
 let lucesOn = false;
+function brillo(f = 1) {
+  luces.forEach((l) => { l.intensity = lucesOn ? 8 * f : 0; });
+  tubos.emissiveIntensity = lucesOn ? 2.6 * f : 0.03;
+}
 function ponerLuces(on) {
   lucesOn = on;
-  luces.forEach((l) => { l.intensity = on ? 8 : 0; });
-  rebotes.forEach((l) => { l.intensity = on ? 2.2 : 1.2; });
-  ambiente.intensity = on ? 1.35 : 1.25;
-  escena.environmentIntensity = on ? 0.45 : 0.4;
-  tubos.emissiveIntensity = on ? 2.6 : 0.03;
+  brillo();
+  rebotes.forEach((l) => { l.intensity = on ? 2.2 : 0; });
+  ambiente.intensity = on ? 0.95 : 0.3;
+  escena.environmentIntensity = on ? 0.3 : 0.06;
   interruptores.forEach((i) => { i.tecla.rotation.x = on ? -0.2 : 0.2; });
   refrescarSombras();
 }
 interruptores.forEach((i) => interactivos.agregar(i.grupo.children, () => `${lucesOn ? 'Apagar' : 'Prender'} las luces`, () => {
+  if (escape.estado.apagon) return decir('Sin energía: el gabinete se quemó. Los interruptores no responden.', 4000);
+  if (!escape.estado.encerrado) return decir('Aún no estás dentro del laboratorio.', 2500);
   ponerLuces(!lucesOn);
   sonido.clic();
   if (lucesOn) lograr('luz');
@@ -325,7 +348,7 @@ mob.puestos.forEach((p) => {
   interactivos.agregar(p.funda, () => `Quitar funda del equipo ${p.n}`, () => {
     p.funda.visible = false;
     sonido.tela();
-    lograr('funda');
+    escape.alQuitarFunda(p);
     refrescarSombras();
   });
   const fondo = lienzo(512, 288, (g) => {
@@ -339,6 +362,7 @@ mob.puestos.forEach((p) => {
   });
   interactivos.agregar(p.vidrio, () => (p.funda.visible ? '' : p.encendida ? 'Usar la PC' : 'Encender la PC'), () => {
     if (p.funda.visible) return;
+    if (escape.estado.apagon) return decir('Sin energía: la PC no enciende.');
     if (!p.encendida) {
       p.encendida = true;
       p.vidrio.material.map = fondo;
@@ -407,13 +431,7 @@ interactivos.agregar(cosas.extintor.children, () => 'Tomar el extintor', () => {
 });
 
 interactivos.agregar(cosas.botiquin.children, () => 'Revisar el botiquín', () => decir('Botiquín: gasas, vendas, alcohol, guantes y curitas. Úsalo solo en emergencias.', 4500));
-let quiereAgua = false;
 interactivos.agregar(mob.bidon, () => 'Tomar un vaso de agua', () => {
-  // la primera vez que intentas tomar agua se dispara el incendio
-  if (incendio.estado === 'esperando') {
-    quiereAgua = true;
-    return;
-  }
   sonido.sorbo();
   decir('Glu, glu… ¡refrescante! (pero lejos de las computadoras)');
 });
@@ -428,11 +446,19 @@ sala.plumones.forEach((p) => interactivos.agregar(p.malla, () => `Tomar plumón 
   decir('Apunta a la pizarra y mantén el clic para escribir.');
 }));
 interactivos.agregar(sala.mota, () => 'Borrar la pizarra', () => {
-  sala.limpiar();
-  sala.pizarraTex.needsUpdate = true;
+  escape.borrarPizarra();
   sonido.tela();
 });
 interactivos.agregar(sala.pizarra, () => (enMano?.tipo === 'plumon' ? 'Mantén el clic para escribir' : 'Toma un plumón para escribir'), () => {});
+
+// ---------- juego de escape ----------
+escape = crearEscape({
+  escena, interactivos, M, mob, puertas, reja, sala, proyector, ventiladores, reguladores, camara, cosas,
+  decir, lograr, setPaso, abrirModal, cerrarModal, tomar, soltar, leer, ponerLuces, brillo,
+  enMano: () => enMano,
+  lucesOn: () => lucesOn,
+  hayModal: () => !!modal,
+});
 
 // ---------- apuntar ----------
 const rayo = new THREE.Raycaster();
@@ -551,7 +577,9 @@ function usar() {
 }
 addEventListener('keydown', (e) => {
   if (modal === 'visor' && e.code === 'KeyE') return cerrarModal();
+  if (modal === 'libreta' && e.code === 'KeyN') return cerrarModal();
   if (modal || !controles.isLocked) return;
+  if (e.code === 'KeyN' && !e.repeat) return escape.abrirLibreta();
   teclas.add(e.code);
   if (e.code === 'KeyE' && !e.repeat) usar();
   if (e.code === 'KeyQ') soltar();
@@ -584,7 +612,7 @@ const boton = $('entrar');
 boton.disabled = true;
 gestor.onLoad = () => {
   boton.disabled = false;
-  boton.textContent = 'Entrar al aula';
+  boton.textContent = 'Jugar';
   refrescarSombras(4);
 };
 boton.onclick = () => {
@@ -593,10 +621,12 @@ boton.onclick = () => {
   controles.lock();
 };
 controles.addEventListener('lock', () => {
+  document.body.classList.add('jugando');
   $('inicio').classList.add('oculto');
   mandos?.jugando(true);
 });
 controles.addEventListener('unlock', () => {
+  document.body.classList.remove('jugando');
   teclas.clear();
   mandos?.reiniciar();
   mandos?.jugando(false);
@@ -628,8 +658,16 @@ addEventListener('resize', () => {
 // ---------- bucle ----------
 ponerLuces(false);
 const reloj = new THREE.Timer();
+let estadoFuego = 'esperando';
 function cuadro(dt) {
-  if (controles.isLocked) mover(dt);
+  if (controles.isLocked) {
+    mover(dt);
+    escape.actualizar(dt, { incendio });
+    if (incendio.estado !== estadoFuego) {
+      if (estadoFuego === 'ardiendo' && (incendio.estado === 'apagado' || incendio.estado === 'mareado')) escape.apagon();
+      estadoFuego = incendio.estado;
+    }
+  }
   mandos?.soltarVisible(!!enMano);
 
   for (const v of ventiladores) {
@@ -664,7 +702,7 @@ function cuadro(dt) {
     jugando: controles.isLocked,
     adentro: Math.abs(camara.position.x) < X && Math.abs(camara.position.z) < Z,
     rociando: pulsado && enMano?.tipo === 'extintor',
-    enAgua: quiereAgua,
+    enAgua: escape.disparo, // la sobrecarga provoca el incendio
   });
 
   const enSitioDocente = jugador.sentado?.asiento.tipo === 'taburete';
@@ -684,4 +722,4 @@ renderer.setAnimationLoop((t) => {
 });
 
 // para depurar y hacer capturas desde la consola
-window.aula = { fantasma, incendio, reja, controles, jugador, mob, asientos, reguladores, ventiladores, interruptores, sala, cosas, hechas, camara, escena, cuadro, ponerLuces, ecran, proyector, interactivos, renderer, puertas, THREE };
+window.aula = { escape, fantasma, incendio, reja, controles, jugador, mob, asientos, reguladores, ventiladores, interruptores, sala, cosas, hechas, camara, escena, cuadro, ponerLuces, ecran, proyector, interactivos, renderer, puertas, THREE };

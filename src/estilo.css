@@ -71,3 +71,49 @@ body.tactil #mision { left: max(10px, env(safe-area-inset-left)); top: max(10px,
 body.tactil .panel { padding: 18px 20px; max-height: 94vh; overflow: auto; }
 body.tactil .panel h1 { font-size: 22px; margin-bottom: 12px; }
 @media (max-height: 480px) { #mision li { font-size: 12px; } #mision { padding: 8px 10px; } }
+
+/* ---------- juego de escape ---------- */
+.historia { margin: 0 0 14px; color: #c3cbd6; font-size: 14px; }
+.historia b { color: #ffb347; }
+.nota { color: #c3cbd6; font-size: 14px; margin: 10px 0; }
+.error { color: #ff7a6a; min-height: 1.4em; margin-top: 8px; }
+#inventario { position: fixed; left: 14px; bottom: 48px; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; pointer-events: none; }
+#inventario:empty { display: none; }
+#inventario span { padding: 4px 9px; border-radius: 99px; background: #0d1117cc; border: 1px solid #ffffff33; font-size: 13px; white-space: nowrap; }
+body.fuego #inventario, body.fuego #carga { display: none; }
+#carga { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 5; width: min(300px, 70vw); padding: 6px 12px; border-radius: 10px; background: #2a0905dd; border: 1px solid #ff8a4c; text-align: center; font-size: 12px; pointer-events: none; }
+#carga i { display: block; height: 7px; margin-top: 4px; border-radius: 4px; background: linear-gradient(90deg, #ffd25a, #ff4d2e); width: 0; }
+#carga.oculto { display: none; }
+#cdPantalla { display: flex; gap: 8px; justify-content: center; margin: 6px 0 14px; }
+#cdPantalla b { width: 46px; height: 58px; display: grid; place-items: center; font: 700 30px monospace; color: #7dffb0; background: #06100a; border: 2px solid #2b4a37; border-radius: 6px; }
+#cdTeclas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 260px; margin: 0 auto; }
+#cdTeclas button { padding: 14px 0; font-size: 20px; background: #26303d; }
+#cdTeclas button:active { background: #2f8cff; }
+#cdMsg { text-align: center; margin-top: 12px; min-height: 1.4em; color: #ffb347; }
+.candado { width: min(340px, 94vw); }
+.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+#switch { width: 100%; background: #0a0f16; border-radius: 8px; }
+#lpChat[hidden], #lpLogin[hidden] { display: none; }
+.laptop { width: min(560px, 96vw); }
+.lpTitulo { font-weight: 700; font-size: 17px; }
+#lpForm, #lpEnviar { display: flex; gap: 8px; margin-top: 10px; }
+#lpForm input, #lpEnviar input { flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #ffffff33; background: #0a0f16; color: #fff; font: inherit; }
+#lpEstado { font-size: 13px; padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; }
+#lpEstado.mal { background: #3a1410; color: #ff9a86; }
+#lpEstado.bien { background: #10301c; color: #7dffb0; }
+#lpMensajes { height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px; }
+#lpMensajes p { max-width: 86%; padding: 8px 12px; border-radius: 12px; font-size: 14px; }
+#lpMensajes .yo { align-self: flex-end; background: #2f8cff; }
+#lpMensajes .ia { align-self: flex-start; background: #232c39; }
+#lpChips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#lpChips button { padding: 6px 10px; font-size: 12px; background: #26303d; border-radius: 99px; }
+#lpChat.sinred #lpEnviar, #lpChat.sinred #lpChips { opacity: .4; pointer-events: none; }
+#lbCodigo { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; }
+#lbCodigo b { width: 44px; height: 54px; display: grid; place-items: center; font: 700 28px monospace; color: #7dffb0; background: #06100a; border: 2px solid #2b4a37; border-radius: 6px; }
+#lbLista { padding-left: 20px; display: grid; gap: 6px; font-size: 14px; max-height: 40vh; overflow: auto; }
+.pistaPc { color: #7dffb0; font-weight: 700; margin-top: 8px; min-height: 1.4em; }
+#final .panel { text-align: center; }
+#barra #b-libreta { display: none; }
+.tactil.jugando #barra #b-libreta { display: flex; }
+body.tactil #inventario { left: auto; right: max(10px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 50px); bottom: auto; align-items: flex-end; }

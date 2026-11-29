@@ -33,6 +33,35 @@ const ruidoTex = (base, motas, n, repetir) => {
   return t;
 };
 
+/** Cielo de noche: estrellas y luna. */
+export function cieloNoche() {
+  const t = lienzo(2048, 1024, (g, w, h) => {
+    const d = g.createLinearGradient(0, 0, 0, h);
+    d.addColorStop(0, '#03050d');
+    d.addColorStop(0.42, '#0c1636');
+    d.addColorStop(0.5, '#1b2650');
+    d.addColorStop(0.52, '#070b09');
+    d.addColorStop(1, '#030504');
+    g.fillStyle = d;
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) {
+      g.fillStyle = `rgba(255,255,${200 + Math.random() * 55},${0.25 + Math.random() * 0.75})`;
+      g.fillRect(Math.random() * w, Math.random() * h * 0.5, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6);
+    }
+    const halo = g.createRadialGradient(w * 0.72, h * 0.2, 0, w * 0.72, h * 0.2, 190);
+    halo.addColorStop(0, 'rgba(190,210,255,.5)');
+    halo.addColorStop(1, 'rgba(190,210,255,0)');
+    g.fillStyle = halo;
+    g.fillRect(w * 0.72 - 200, h * 0.2 - 200, 400, 400);
+    g.fillStyle = '#f4f1e0';
+    g.beginPath();
+    g.arc(w * 0.72, h * 0.2, 44, 0, 7);
+    g.fill();
+  });
+  t.mapping = THREE.EquirectangularReflectionMapping;
+  return t;
+}
+
 export function cielo() {
   const t = lienzo(2048, 1024, (g, w, h) => {
     const d = g.createLinearGradient(0, 0, 0, h);

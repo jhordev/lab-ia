@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Laboratorio de IA · Recorrido 3D</title>
-  <meta name="description" content="Recorre en 3D el Laboratorio de Inteligencia Artificial de la UCSS: prende las luces, proyecta la clase, entrena una red neuronal y enfrenta una emergencia. Desde tu navegador." />
+  <title>Escape del Laboratorio de IA · Juego 3D</title>
+  <meta name="description" content="Juego de escape en 3D: es de noche, la puerta del Laboratorio de IA se cierra contigo adentro. Resuelve pistas, sobrevive a una sobrecarga eléctrica y pídele ayuda a Claude para salir. Gratis, desde tu navegador." />
   <meta name="author" content="jhordev.ing" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#1a1210" />
@@ -17,21 +17,21 @@
   <meta property="og:site_name" content="Laboratorio de IA" />
   <meta property="og:locale" content="es_PE" />
   <meta property="og:url" content="https://labia.wayuptec.com/" />
-  <meta property="og:title" content="Laboratorio de IA · Recorrido 3D" />
-  <meta property="og:description" content="Explora en 3D el Laboratorio de Inteligencia Artificial de la UCSS. Completa la sesión 01 y apaga el fuego del armario eléctrico." />
+  <meta property="og:title" content="Escape del Laboratorio de IA · Juego 3D" />
+  <meta property="og:description" content="Quedaste encerrado en el Laboratorio de IA de noche. Resuelve las pistas, apaga el incendio del gabinete y encuentra la llave. ¿Puedes escapar?" />
   <meta property="og:image" content="https://labia.wayuptec.com/seo.jpeg" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1600" />
   <meta property="og:image:height" content="813" />
-  <meta property="og:image:alt" content="Vista 3D del laboratorio con fuego en el armario eléctrico" />
+  <meta property="og:image:alt" content="Escena del juego: fuego en el armario eléctrico del laboratorio" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Laboratorio de IA · Recorrido 3D" />
-  <meta name="twitter:description" content="Explora en 3D el Laboratorio de Inteligencia Artificial de la UCSS. Completa la sesión 01 y apaga el fuego del armario eléctrico." />
+  <meta name="twitter:title" content="Escape del Laboratorio de IA · Juego 3D" />
+  <meta name="twitter:description" content="Quedaste encerrado en el Laboratorio de IA de noche. Resuelve las pistas, apaga el incendio del gabinete y encuentra la llave. ¿Puedes escapar?" />
   <meta name="twitter:image" content="https://labia.wayuptec.com/seo.jpeg" />
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebApplication","name":"Laboratorio de IA · Recorrido 3D","url":"https://labia.wayuptec.com/","image":"https://labia.wayuptec.com/seo.jpeg","description":"Recorrido 3D interactivo del Laboratorio de Inteligencia Artificial de la UCSS.","inLanguage":"es","applicationCategory":"EducationalApplication","operatingSystem":"Web","author":{"@type":"Person","name":"jhordev.ing"}}
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Escape del Laboratorio de IA · Juego 3D","url":"https://labia.wayuptec.com/","image":"https://labia.wayuptec.com/seo.jpeg","description":"Juego de escape en 3D ambientado en un laboratorio de Inteligencia Artificial.","inLanguage":"es","applicationCategory":"GameApplication","genre":"Escape room","operatingSystem":"Web","author":{"@type":"Person","name":"jhordev.ing"}}
   </script>
   <link rel="stylesheet" href="/src/estilo.css" />
 </head>
@@ -39,12 +39,14 @@
   <div id="mira"></div>
   <div id="aviso"></div>
   <div id="mensaje"></div>
-  <aside id="mision"><h2 role="button" tabindex="0"><span>Sesión 01</span> <small id="progreso"></small> <b class="flecha">▾</b></h2><ol></ol></aside>
-  <div id="ayuda"><b>WASD</b> caminar · <b>Shift</b> correr · <b>C</b> agacharse · <b>E / clic</b> usar · <b>Q</b> soltar · <b>F</b> pantalla completa · <b>Esc</b> menú</div>
+  <aside id="mision"><h2 role="button" tabindex="0"><span>Objetivos</span> <small id="progreso"></small> <b class="flecha">▾</b></h2><ol></ol></aside>
+  <div id="ayuda"><b>WASD</b> caminar · <b>Shift</b> correr · <b>C</b> agacharse · <b>E / clic</b> usar · <b>Q</b> soltar · <b>N</b> pistas · <b>F</b> pantalla completa · <b>Esc</b> menú</div>
 
   <div id="inicio" class="capa">
     <div class="panel">
-      <h1>Laboratorio de<br />Inteligencia Artificial</h1>
+      <p class="sub">🔦 Juego de escape en 3D</p>
+      <h1>Escape del Laboratorio<br />de Inteligencia Artificial</h1>
+      <p class="historia">Es de noche. Entras al laboratorio y la puerta se cierra de golpe detrás de ti… con llave. Prende las luces, resuelve las pistas y encuentra la manera de salir. <b>Pero algo va a salir mal.</b></p>
       <ul class="teclas">
         <li><b>W A S D</b> caminar</li>
         <li><b>Mouse</b> mirar</li>
@@ -54,7 +56,7 @@
       <ul class="gestos">
         <li><b>Palanca</b> caminar</li>
         <li><b>Deslizar</b> mirar</li>
-        <li><b>Usar</b> tocar el botón</li>
+        <li><b>Usar</b> botón de acción</li>
         <li><b>Empujar al tope</b> correr</li>
       </ul>
       <label><input type="checkbox" id="calidad" checked /> Gráficos altos (desmarca si va lento)</label>
@@ -71,7 +73,78 @@
         <p>Mini red neuronal: aprende a separar dos grupos de puntos.</p>
         <canvas id="red" width="640" height="340"></canvas>
         <div class="fila"><button id="entrenar">▶ Entrenar</button><button id="datos">Nuevos datos</button><output id="metrica">Época 0</output></div>
+        <p id="pistaPc" class="pistaPc"></p>
       </div>
+    </div>
+  </div>
+
+
+  <div id="candado" class="capa oculto">
+    <div class="ventana candado">
+      <header><span id="cdTitulo">Candado</span><button id="cdCerrar">Cerrar ✕</button></header>
+      <div class="cuerpo">
+        <div id="cdPantalla"></div>
+        <div id="cdTeclas"></div>
+        <p id="cdMsg"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="gabinete" class="capa oculto">
+    <div class="ventana">
+      <header><span>Gabinete de red · SW-LAB-01</span><button id="cerrarGabinete">Cerrar ✕</button></header>
+      <div class="cuerpo">
+        <svg id="switch" viewBox="0 0 400 120" role="img" aria-label="Switch quemado a la mitad">
+          <rect x="6" y="14" width="388" height="92" rx="8" fill="#20262e" stroke="#5a6572" stroke-width="3"/>
+          <rect x="14" y="22" width="186" height="76" rx="5" fill="#0a0a0a"/>
+          <path d="M20 94 L60 30 L96 70 L130 28 L194 92 Z" fill="#1a1210" opacity=".8"/>
+          <g id="puertosSw"></g>
+          <text x="204" y="20" fill="#9fb1c3" font-size="9" font-family="monospace">PUERTOS 5-8 · OK</text>
+          <text x="20" y="20" fill="#ff6a4d" font-size="9" font-family="monospace">QUEMADO 1-4</text>
+        </svg>
+        <p class="nota">La mitad del switch se fundió: los puertos <b>1 al 4</b> están muertos. Los puertos <b>5 al 8</b> siguen vivos (LED verde).</p>
+        <p class="nota">Cada una de las 8 primeras PC del laboratorio tiene su cable etiquetado con el número de su puerto (<b>P1 … P8</b>). Desconecta el de un puerto vivo y llévalo a la laptop del fondo.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="laptop" class="capa oculto">
+    <div class="ventana laptop">
+      <header><span>Laptop del docente</span><button id="cerrarLaptop">Cerrar ✕</button></header>
+      <div class="cuerpo">
+        <section id="lpLogin">
+          <p class="lpTitulo">🔒 Sesión bloqueada</p>
+          <p class="nota">Pista de contraseña: <i>el aforo máximo del laboratorio</i> (hay un cartel junto a la pizarra).</p>
+          <form id="lpForm"><input id="lpClave" type="password" inputmode="numeric" autocomplete="off" placeholder="Contraseña" /><button>Entrar</button></form>
+          <p id="lpError" class="error"></p>
+        </section>
+        <section id="lpChat" hidden>
+          <div id="lpEstado"></div>
+          <div id="lpMensajes"></div>
+          <div id="lpChips"></div>
+          <form id="lpEnviar"><input id="lpTexto" autocomplete="off" placeholder="Escribe tu pregunta…" /><button>Enviar</button></form>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="libreta" class="capa oculto">
+    <div class="ventana">
+      <header><span>📓 Libreta de pistas</span><button id="cerrarLibreta">Cerrar ✕</button></header>
+      <div class="cuerpo">
+        <p class="nota">Código de la caja fuerte (A · B · C · D):</p>
+        <div id="lbCodigo"></div>
+        <ul id="lbLista"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="final" class="capa oculto">
+    <div class="panel">
+      <p class="sub">🎉 ¡Escapaste!</p>
+      <h1>Saliste del laboratorio</h1>
+      <p id="fnDatos"></p>
+      <button id="fnOtra">Jugar de nuevo</button>
     </div>
   </div>
 

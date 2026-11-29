@@ -4,7 +4,7 @@ const g = lienzo.getContext('2d');
 const salida = document.getElementById('metrica');
 const { width: W, height: H } = lienzo;
 
-let puntos, peso, epoca, reloj;
+let puntos, peso, epoca, reloj, alPrecision;
 
 function nuevosDatos() {
   clearInterval(reloj);
@@ -50,9 +50,15 @@ function dibujar() {
     g.fill();
   }
   salida.textContent = `Época ${epoca} · precisión ${Math.round((bien / puntos.length) * 100)} %`;
+  // modelo bien entrenado: la estación entrega su pista
+  if (epoca >= 40 && bien / puntos.length >= 0.9) {
+    const texto = alPrecision?.();
+    if (texto) document.getElementById('pistaPc').textContent = texto;
+  }
 }
 
-export function iniciarPc(alEntrenar, alCerrar) {
+export function iniciarPc(alEntrenar, alCerrar, alLograrPrecision) {
+  alPrecision = alLograrPrecision;
   document.getElementById('entrenar').onclick = () => {
     clearInterval(reloj);
     reloj = setInterval(paso, 40);
