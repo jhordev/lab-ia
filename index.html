@@ -2,9 +2,9 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>Laboratorio de IA · Recorrido 3D</title>
-  <meta name="description" content="Recorre en 3D el Laboratorio de Inteligencia Artificial de la UCSS en Nueva Cajamarca: prende las luces, proyecta la clase, entrena una red neuronal y enfrenta una emergencia. Desde tu navegador." />
+  <meta name="description" content="Recorre en 3D el Laboratorio de Inteligencia Artificial de la UCSS: prende las luces, proyecta la clase, entrena una red neuronal y enfrenta una emergencia. Desde tu navegador." />
   <meta name="author" content="jhordev.ing" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#1a1210" />
@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="/icon.png" />
 
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Laboratorio de IA · UCSS" />
+  <meta property="og:site_name" content="Laboratorio de IA" />
   <meta property="og:locale" content="es_PE" />
   <meta property="og:url" content="https://labia.wayuptec.com/" />
   <meta property="og:title" content="Laboratorio de IA · Recorrido 3D" />
@@ -31,7 +31,7 @@
   <meta name="twitter:image" content="https://labia.wayuptec.com/seo.jpeg" />
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebApplication","name":"Laboratorio de IA · Recorrido 3D","url":"https://labia.wayuptec.com/","image":"https://labia.wayuptec.com/seo.jpeg","description":"Recorrido 3D interactivo del Laboratorio de Inteligencia Artificial de la UCSS, Nueva Cajamarca.","inLanguage":"es","applicationCategory":"EducationalApplication","operatingSystem":"Web","author":{"@type":"Person","name":"jhordev.ing"}}
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Laboratorio de IA · Recorrido 3D","url":"https://labia.wayuptec.com/","image":"https://labia.wayuptec.com/seo.jpeg","description":"Recorrido 3D interactivo del Laboratorio de Inteligencia Artificial de la UCSS.","inLanguage":"es","applicationCategory":"EducationalApplication","operatingSystem":"Web","author":{"@type":"Person","name":"jhordev.ing"}}
   </script>
   <link rel="stylesheet" href="/src/estilo.css" />
 </head>
@@ -39,18 +39,23 @@
   <div id="mira"></div>
   <div id="aviso"></div>
   <div id="mensaje"></div>
-  <aside id="mision"><h2>Sesión 01</h2><ol></ol></aside>
+  <aside id="mision"><h2 role="button" tabindex="0"><span>Sesión 01</span> <small id="progreso"></small> <b class="flecha">▾</b></h2><ol></ol></aside>
   <div id="ayuda"><b>WASD</b> caminar · <b>Shift</b> correr · <b>C</b> agacharse · <b>E / clic</b> usar · <b>Q</b> soltar · <b>F</b> pantalla completa · <b>Esc</b> menú</div>
 
   <div id="inicio" class="capa">
     <div class="panel">
-      <p class="sub">UCSS · Nueva Cajamarca</p>
       <h1>Laboratorio de<br />Inteligencia Artificial</h1>
-      <ul>
+      <ul class="teclas">
         <li><b>W A S D</b> caminar</li>
         <li><b>Mouse</b> mirar</li>
         <li><b>E</b> o <b>clic</b> usar</li>
         <li><b>Shift</b> correr · <b>C</b> agacharse</li>
+      </ul>
+      <ul class="gestos">
+        <li><b>Palanca</b> caminar</li>
+        <li><b>Deslizar</b> mirar</li>
+        <li><b>Usar</b> tocar el botón</li>
+        <li><b>Empujar al tope</b> correr</li>
       </ul>
       <label><input type="checkbox" id="calidad" checked /> Gráficos altos (desmarca si va lento)</label>
       <button id="entrar">Cargando…</button>

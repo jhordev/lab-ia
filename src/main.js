@@ -17,7 +17,8 @@ import { iniciarSonido, sonido } from './sonido.js';
 import { iniciarPc } from './pc.js';
 import { crearIncendio } from './incendio.js';
 import { crearFantasma } from './fantasma.js';
-import './barra.js';
+import { entrarPantalla } from './barra.js';
+import { esTactil, ControlesTactiles, crearMandos } from './tactil.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -130,11 +131,15 @@ for (const [id, texto] of Object.entries(tareas)) {
   li.textContent = texto;
   $('mision').querySelector('ol').append(li);
 }
+$('progreso').textContent = `0/${Object.keys(tareas).length}`;
+$('mision').querySelector('h2').onclick = () => $('mision').classList.toggle('plegado');
+if (esTactil) $('mision').classList.add('plegado');
 function lograr(id) {
   if (hechas.has(id)) return;
   hechas.add(id);
   $(`t-${id}`).classList.add('hecho');
   sonido.logro();
+  $('progreso').textContent = `${hechas.size}/${Object.keys(tareas).length}`;
   if (hechas.size === Object.keys(tareas).length) decir('¡Sesión 01 completada! 🎓', 8000);
 }
 
@@ -167,7 +172,7 @@ interactivos.agregar(reja.hoja.children, () => `${reja.abierta ? 'Cerrar' : 'Abr
 });
 
 // ---------- jugador ----------
-const controles = new PointerLockControls(camara, renderer.domElement);
+const controles = esTactil ? new ControlesTactiles(camara) : new PointerLockControls(camara, renderer.domElement);
 const teclas = new Set();
 const jugador = { alto: 1.62, sentado: null, andado: 0, entro: false };
 camara.position.set(5.3, jugador.alto, -Z + 2.3); // en el pasillo, frente a la puerta del laboratorio
@@ -199,12 +204,13 @@ function mover(dt) {
   const agachado = teclas.has('KeyC');
   if (jugador.sentado) {
     camara.position.y += (jugador.sentado.asiento.alto - camara.position.y) * Math.min(1, dt * 8);
-    if (['KeyW', 'KeyA', 'KeyS', 'KeyD'].some((k) => teclas.has(k))) levantarse();
+    if (['KeyW', 'KeyA', 'KeyS', 'KeyD'].some((k) => teclas.has(k)) || Math.hypot(joy.x, joy.y) > 0.3) levantarse();
     return;
   }
-  const adelante = (teclas.has('KeyW') || teclas.has('ArrowUp') ? 1 : 0) - (teclas.has('KeyS') || teclas.has('ArrowDown') ? 1 : 0);
-  const lado = (teclas.has('KeyD') || teclas.has('ArrowRight') ? 1 : 0) - (teclas.has('KeyA') || teclas.has('ArrowLeft') ? 1 : 0);
-  const rapidez = (agachado ? 0.9 : teclas.has('ShiftLeft') ? 3.1 : 1.65) * (1 - incendio.mareo * 0.65);
+  const adelante = THREE.MathUtils.clamp((teclas.has('KeyW') || teclas.has('ArrowUp') ? 1 : 0) - (teclas.has('KeyS') || teclas.has('ArrowDown') ? 1 : 0) + joy.y, -1, 1);
+  const lado = THREE.MathUtils.clamp((teclas.has('KeyD') || teclas.has('ArrowRight') ? 1 : 0) - (teclas.has('KeyA') || teclas.has('ArrowLeft') ? 1 : 0) + joy.x, -1, 1);
+  const fuerza = Math.min(1, Math.hypot(adelante, lado));
+  const rapidez = (agachado ? 0.9 : teclas.has('ShiftLeft') || joy.correr ? 3.1 : 1.65) * (1 - incendio.mareo * 0.65);
   const dir = new THREE.Vector3();
   camara.getWorldDirection(dir);
   dir.y = 0;
@@ -219,8 +225,8 @@ function mover(dt) {
   const n = Math.hypot(dx, dz);
   let altura = (agachado ? 1.05 : jugador.alto) - incendio.mareo * 0.45;
   if (n > 0) {
-    dx *= (rapidez * dt) / n;
-    dz *= (rapidez * dt) / n;
+    dx *= (rapidez * fuerza * dt) / n;
+    dz *= (rapidez * fuerza * dt) / n;
     const p = camara.position;
     if (!choca(p.x + dx, p.z)) p.x += dx;
     if (!choca(p.x, p.z + dz)) p.z += dz;
@@ -457,7 +463,7 @@ function apuntar() {
     if (o !== proyector.imagen) break; // lo primero que tapa la vista manda
   }
   const conMano = enMano?.tipo === 'control' ? 'Clic: usar el proyector' : '';
-  $('aviso').textContent = apuntado ? `E · ${apuntado.texto}` : conMano;
+  $('aviso').textContent = apuntado ? `${esTactil ? '' : 'E · '}${apuntado.texto}` : conMano;
   $('mira').classList.toggle('activa', !!apuntado);
 }
 
@@ -551,15 +557,28 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyQ') soltar();
 });
 addEventListener('keyup', (e) => teclas.delete(e.code));
-addEventListener('mousedown', (e) => {
-  if (!controles.isLocked || e.button !== 0) return;
+function pulsarAccion() {
   pulsado = true;
   if (enMano?.tipo === 'control' && (!apuntado || apuntado.golpe.object === proyector.imagen || apuntado.golpe.object.material?.color?.getHex() === 0xf3f2ec)) {
     usarProyector();
     gesto = 1;
   } else if (enMano?.tipo !== 'extintor') usar();
+}
+addEventListener('mousedown', (e) => {
+  if (esTactil || !controles.isLocked || e.button !== 0) return;
+  pulsarAccion();
 });
 addEventListener('mouseup', () => { pulsado = false; });
+
+// controles táctiles (solo se crean en teléfonos y tabletas)
+const mandos = esTactil ? crearMandos({
+  alPulsar: () => { if (controles.isLocked) pulsarAccion(); },
+  alSoltarAccion: () => { pulsado = false; },
+  alSoltarObjeto: () => { if (controles.isLocked) soltar(); },
+  alAgachar: (v) => { if (v) teclas.add('KeyC'); else teclas.delete('KeyC'); },
+  alPausa: () => controles.unlock(),
+}) : null;
+const joy = mandos?.joy ?? { x: 0, y: 0, correr: false };
 
 const boton = $('entrar');
 boton.disabled = true;
@@ -570,11 +589,17 @@ gestor.onLoad = () => {
 };
 boton.onclick = () => {
   iniciarSonido();
+  if (esTactil) entrarPantalla();
   controles.lock();
 };
-controles.addEventListener('lock', () => $('inicio').classList.add('oculto'));
+controles.addEventListener('lock', () => {
+  $('inicio').classList.add('oculto');
+  mandos?.jugando(true);
+});
 controles.addEventListener('unlock', () => {
   teclas.clear();
+  mandos?.reiniciar();
+  mandos?.jugando(false);
   pulsado = false;
   if (!modal) {
     $('inicio').classList.remove('oculto');
@@ -605,6 +630,7 @@ ponerLuces(false);
 const reloj = new THREE.Timer();
 function cuadro(dt) {
   if (controles.isLocked) mover(dt);
+  mandos?.soltarVisible(!!enMano);
 
   for (const v of ventiladores) {
     v.velocidad += (v.nivel * 3.2 - v.velocidad) * Math.min(1, dt * 0.9);

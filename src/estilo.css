@@ -16,8 +16,14 @@ button:disabled { background: #44505f; cursor: wait; }
 #aviso { position: fixed; left: 50%; top: calc(50% + 28px); transform: translateX(-50%); padding: 6px 12px; border-radius: 8px; background: #000a; white-space: nowrap; pointer-events: none; }
 #aviso:empty, #mensaje:empty { display: none; }
 #mensaje { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); max-width: 90vw; text-align: center; padding: 10px 18px; border-radius: 10px; background: #11161ef0; border: 1px solid #ffffff26; pointer-events: none; }
-#mision { position: fixed; left: 14px; top: 14px; padding: 12px 16px; border-radius: 10px; background: #0d1117b8; pointer-events: none; font-size: 13px; }
-#mision h2 { font-size: 14px; color: #7fd0ff; margin-bottom: 4px; }
+#mision { position: fixed; left: 14px; top: 14px; padding: 10px 14px; border-radius: 10px; background: #0d1117b8; font-size: 13px; z-index: 6; }
+#mision h2 { font-size: 14px; color: #7fd0ff; margin-bottom: 4px; cursor: pointer; display: flex; align-items: center; gap: 8px; user-select: none; pointer-events: auto; }
+#mision small { color: #c3cbd6; font-weight: 500; }
+#mision .flecha { margin-left: auto; transition: transform .2s; }
+#mision ol { pointer-events: none; }
+#mision.plegado h2 { margin-bottom: 0; }
+#mision.plegado ol { display: none; }
+#mision.plegado .flecha { transform: rotate(-90deg); }
 #mision ol { padding-left: 18px; }
 #mision li.hecho { color: #6ee7a0; text-decoration: line-through; }
 #ayuda { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 12px; padding: 5px 12px; border-radius: 99px; background: #0009; white-space: nowrap; pointer-events: none; }
@@ -35,3 +41,33 @@ button:disabled { background: #44505f; cursor: wait; }
 #barra svg { width: 22px; height: 22px; flex: none; }
 #barra kbd { font: 11px monospace; padding: 1px 5px; border: 1px solid #ffffff55; border-radius: 4px; }
 @media (max-width: 700px) { #barra span, #barra kbd { display: none; } }
+
+/* ---------- teléfonos ---------- */
+.gestos, .tactil .teclas, .tactil #ayuda { display: none; }
+.tactil .gestos { display: grid; }
+body.tactil { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+#giro { position: fixed; inset: 0; z-index: 2; touch-action: none; }
+#mandos { position: fixed; inset: 0; z-index: 8; pointer-events: none; display: none; }
+.tactil.jugando #mandos { display: block; }
+#mandos button { pointer-events: auto; touch-action: none; position: absolute; display: grid; place-items: center; border-radius: 50%; padding: 0; background: #0d1117a6; border: 2px solid #ffffff55; backdrop-filter: blur(4px); -webkit-tap-highlight-color: transparent; }
+#mandos button svg { width: 55%; height: 55%; }
+#mandos button span { position: absolute; bottom: -18px; font-size: 11px; color: #fff; text-shadow: 0 1px 3px #000; font-weight: 600; }
+#mandos button.activa { background: #2f8cffcc; border-color: #fff; transform: scale(.94); }
+#b-accion { width: 84px; height: 84px; right: max(28px, env(safe-area-inset-right)); bottom: max(40px, calc(env(safe-area-inset-bottom) + 22px)); }
+#b-agachar { width: 56px; height: 56px; right: calc(max(28px, env(safe-area-inset-right)) + 98px); bottom: max(30px, calc(env(safe-area-inset-bottom) + 16px)); }
+#b-soltar { width: 56px; height: 56px; right: calc(max(28px, env(safe-area-inset-right)) + 14px); bottom: calc(max(40px, env(safe-area-inset-bottom) + 22px) + 108px); }
+#b-soltar[hidden] { display: none; }
+#palanca { position: absolute; left: 0; bottom: 0; width: 48vw; height: 70vh; pointer-events: auto; touch-action: none; }
+#palanca-base { position: absolute; left: max(80px, calc(env(safe-area-inset-left) + 64px)); top: calc(100% - 96px); width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: #ffffff14; border: 2px solid #ffffff44; opacity: .6; transition: opacity .15s; }
+#palanca-base.activa { opacity: 1; background: #ffffff22; }
+#palanca-base.corre { border-color: #ffb347; box-shadow: 0 0 14px #ffb34788; }
+#palanca-base i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: #ffffffcc; box-shadow: 0 2px 8px #0008; }
+#barra #b-pausa { display: none; width: 40px; height: 40px; padding: 0; place-items: center; border-radius: 10px; background: #0d1117cc; border: 1px solid #ffffff2e; }
+#b-pausa svg { width: 20px; height: 20px; }
+.tactil.jugando #barra #b-pausa { display: grid; }
+body.tactil #mensaje { bottom: 18px; }
+body.tactil #barra { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+body.tactil #mision { left: max(10px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); }
+body.tactil .panel { padding: 18px 20px; max-height: 94vh; overflow: auto; }
+body.tactil .panel h1 { font-size: 22px; margin-bottom: 12px; }
+@media (max-height: 480px) { #mision li { font-size: 12px; } #mision { padding: 8px 10px; } }

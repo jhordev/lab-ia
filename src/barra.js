@@ -16,9 +16,20 @@ const ICONO_PANTALLA = `<svg viewBox="0 0 24 24" aria-hidden="true">
   <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 
+const hayPantalla = !!document.documentElement.requestFullscreen;
+
 function alternarPantalla() {
+  if (!hayPantalla) return;
   if (document.fullscreenElement) document.exitFullscreen();
-  else document.documentElement.requestFullscreen().catch(() => {});
+  else entrarPantalla();
+}
+
+/** Pasa a pantalla completa y, en teléfonos, fuerza la orientación horizontal. */
+export function entrarPantalla() {
+  if (!hayPantalla || document.fullscreenElement) return;
+  document.documentElement.requestFullscreen()
+    .then(() => screen.orientation?.lock?.('landscape').catch(() => {}))
+    .catch(() => {});
 }
 
 const barra = document.createElement('div');
@@ -33,7 +44,11 @@ boton.onclick = () => {
   alternarPantalla();
   boton.blur();
 };
+if (!hayPantalla) boton.hidden = true; // iPhone no permite pantalla completa
 document.addEventListener('fullscreenchange', () => {
+  // en pantalla completa el panel de la sesión se pliega para despejar la vista
+  document.body.classList.toggle('pantalla-completa', !!document.fullscreenElement);
+  if (document.fullscreenElement) document.getElementById('mision')?.classList.add('plegado');
   boton.querySelector('span').textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
 });
 addEventListener('keydown', (e) => {
