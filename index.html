@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Laboratorio de IA · Recorrido 3D</title>
+  <link rel="stylesheet" href="/src/estilo.css" />
+</head>
+<body>
+  <div id="mira"></div>
+  <div id="aviso"></div>
+  <div id="mensaje"></div>
+  <aside id="mision"><h2>Sesión 01</h2><ol></ol></aside>
+  <div id="ayuda"><b>WASD</b> caminar · <b>Shift</b> correr · <b>C</b> agacharse · <b>E / clic</b> usar · <b>Q</b> soltar · <b>F</b> pantalla completa · <b>Esc</b> menú</div>
+
+  <div id="inicio" class="capa">
+    <div class="panel">
+      <p class="sub">UCSS · Nueva Cajamarca</p>
+      <h1>Laboratorio de<br />Inteligencia Artificial</h1>
+      <ul>
+        <li><b>W A S D</b> caminar</li>
+        <li><b>Mouse</b> mirar</li>
+        <li><b>E</b> o <b>clic</b> usar</li>
+        <li><b>Shift</b> correr · <b>C</b> agacharse</li>
+      </ul>
+      <label><input type="checkbox" id="calidad" checked /> Gráficos altos (desmarca si va lento)</label>
+      <button id="entrar">Cargando…</button>
+    </div>
+  </div>
+
+  <div id="visor" class="capa oculto"><figure><img alt="" /><figcaption></figcaption></figure></div>
+
+  <div id="pc" class="capa oculto">
+    <div class="ventana">
+      <header><span>Estación de trabajo</span><button id="cerrarPc">Levantarse de la PC ✕</button></header>
+      <div class="cuerpo">
+        <p>Mini red neuronal: aprende a separar dos grupos de puntos.</p>
+        <canvas id="red" width="640" height="340"></canvas>
+        <div class="fila"><button id="entrenar">▶ Entrenar</button><button id="datos">Nuevos datos</button><output id="metrica">Época 0</output></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
