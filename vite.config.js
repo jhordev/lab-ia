@@ -1,1 +1,9 @@
-export default { base: './', server: { port: 5173 }, build: { chunkSizeWarningLimit: 1500 } };
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  preview: {
+    host: '0.0.0.0',
+    port: 4173,
+    allowedHosts: ['labia.wayuptec.com']
+  }
+})
